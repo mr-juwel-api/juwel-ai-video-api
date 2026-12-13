@@ -78,18 +78,29 @@ app.get("/api/status", async (req, res) => {
   if (!id) return res.status(400).json({ error: "id দিন" });
 
   try {
-    const url = `https://apihub.agnes-ai.com/agnesapi?video_id=${encodeURIComponent(id)}&model_name=${VIDEO_MODEL}`;
-    const r = await fetch(url, {
-      headers: { Authorization: `Bearer ${process.env.AGNES_API_KEY}` }
-    });
-    const d = await r.json();
-    if (!r.ok) return res.status(r.status).json({ error: d });
-    res.json({
-      status: d.status,
-      progress: d.progress,
-      url: d.url || null,
-      error: d.error || null
-    });
+    // text মোডে model_name ছাড়াও চলে; না মিললে মডেলের নামসহ চেষ্টা করবে
+    const tries = [null, VIDEO_MODEL, "agnes-video-2.5"];
+    let last = null;
+    for (const m of tries) {
+      const url =
+        `https://apihub.agnes-ai.com/agnesapi?video_id=${encodeURIComponent(id)}` +
+        (m ? `&model_name=${m}` : "");
+      const r = await fetch(url, {
+        headers: { Authorization: `Bearer ${process.env.AGNES_API_KEY}` }
+      });
+      const d = await r.json();
+      if (r.ok) {
+        return res.json({
+          status: d.status,
+          progress: d.progress,
+          url: d.url || null,
+          error: d.error || null
+        });
+      }
+      last = { status: r.status, body: d };
+      if (r.status !== 404) break;
+    }
+    res.status(last.status).json({ error: last.body });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
