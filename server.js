@@ -34,7 +34,7 @@ async function toEnglish(text) {
     messages: [
       {
         role: "system",
-        content: "Turn the user's video request (Bangla, Banglish or English) into one detailed English prompt for an AI video generator. Describe subject, action, camera and lighting. Reply with the prompt only."
+        content: "Turn the user's video request (Bangla, Banglish or English) into one detailed English prompt for an AI video generator. Describe subject, action, camera and lighting. ALWAYS end with one sentence describing the natural sounds that fit the scene (ambient sound, action sounds, music or voices if suitable), for example: natural ocean waves and seagull sounds. Reply with the prompt only."
       },
       { role: "user", content: text }
     ]
