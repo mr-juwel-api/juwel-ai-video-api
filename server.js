@@ -2,7 +2,7 @@ const express = require("express");
 const app = express();
 
 const BASE = "https://apihub.agnes-ai.com/v1";
-const VIDEO_MODEL = "agnes-video-2.5-flash"; // ফ্রি মডেল (কাজ না করলে "agnes-video-v2.0" দিন)
+const VIDEO_MODEL = "agnes-video-v2.0"; // ফ্রি ভিডিও মডেল (ভিড় থাকলে "agnes-video-2.5-flash" দিন)
 const RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"];
 
 function auth(req, res) {
