@@ -2,7 +2,7 @@ const express = require("express");
 const app = express();
 
 const BASE = "https://apihub.agnes-ai.com/v1";
-const VIDEO_MODEL = "agnes-video-v2.0"; // ফ্রি ভিডিও মডেল (ভিড় থাকলে "agnes-video-2.5-flash" দিন)
+const VIDEO_MODELS = ["agnes-video-2.5-flash", "agnes-video-v2.0"]; // একটা ভরা বা বন্ধ থাকলে পরেরটা চেষ্টা করবে
 const RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"];
 
 function auth(req, res) {
@@ -53,14 +53,26 @@ app.get("/api/create", async (req, res) => {
     const prompt = await toEnglish(q);
     console.log("Video prompt:", q, "=>", prompt);
 
-    const data = await agnes("/videos", {
-      model: VIDEO_MODEL,
-      prompt,
-      seconds: "5",
-      mode: "text",
-      size: "720P",
-      aspect_ratio: ratio
-    });
+    let data = null;
+    let lastErr = null;
+    for (const model of VIDEO_MODELS) {
+      try {
+        data = await agnes("/videos", {
+          model,
+          prompt,
+          seconds: "5",
+          mode: "text",
+          size: "720P",
+          aspect_ratio: ratio
+        });
+        console.log("ভিডিও মডেল:", model);
+        break;
+      } catch (e) {
+        lastErr = e;
+        console.log(model, "ব্যর্থ:", JSON.stringify(e.data || e.message).slice(0, 200));
+      }
+    }
+    if (!data) throw lastErr;
     res.json({
       author: "MR JUWEL",
       video_id: data.video_id || data.id,
@@ -79,7 +91,7 @@ app.get("/api/status", async (req, res) => {
 
   try {
     // text মোডে model_name ছাড়াও চলে; না মিললে মডেলের নামসহ চেষ্টা করবে
-    const tries = [null, VIDEO_MODEL, "agnes-video-2.5"];
+    const tries = [null, ...VIDEO_MODELS, "agnes-video-2.5"];
     let last = null;
     for (const m of tries) {
       const url =
