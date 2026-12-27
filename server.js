@@ -2,8 +2,9 @@ const express = require("express");
 const app = express();
 
 const BASE = "https://apihub.agnes-ai.com/v1";
-// বন্ধ হয়ে যাওয়া agnes-video-v2.0 বাদ। Flash না চললে 2.5 চেষ্টা করবে।
-const VIDEO_MODELS = ["agnes-video-2.5-flash", "agnes-video-2.5"];
+// শুধু Flash (ফ্রি trial)। Paid agnes-video-2.5 fallback বাদ দেওয়া হয়েছে,
+// কারণ Flash-এর কোটা/ভিড়ের error ঢাকা পড়ে balance error দেখাতো।
+const VIDEO_MODELS = ["agnes-video-2.5-flash"];
 const RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
